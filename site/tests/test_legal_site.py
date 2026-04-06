@@ -36,6 +36,21 @@ class LegalSiteTests(unittest.TestCase):
         self.assertIn('./index.html', terms_content)
         self.assertIn('./privacy.html', terms_content)
 
+    def test_public_site_does_not_expose_internal_repo_or_build_details(self) -> None:
+        forbidden_strings = (
+            '`docs/`',
+            'documentación interna del repo',
+            'PRIVACY_POLICY_URL',
+            'GitHub Pages',
+            'artefacto independiente',
+        )
+
+        for html_file in HTML_FILES:
+            with self.subTest(file=html_file.name):
+                content = html_file.read_text(encoding="utf-8")
+                for forbidden in forbidden_strings:
+                    self.assertNotIn(forbidden, content)
+
 
 if __name__ == "__main__":
     unittest.main()
